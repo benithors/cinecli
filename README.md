@@ -4,6 +4,13 @@ A CLI tool for browsing Cineplexx Austria cinemas, movies, and showtimes.
 
 ## Installation
 
+### Homebrew (Recommended)
+
+```bash
+brew tap benithors/tap
+brew install cinecli
+```
+
 ### From Source
 
 ```bash
