@@ -23,3 +23,9 @@ func (c *Client) GetAvailableDates() ([]string, error) {
 	err := c.Get("/api/v2/movies/filters/dates/list?location=all", &dates)
 	return dates, err
 }
+
+func (c *Client) GetUpcomingMovies() ([]models.Movie, error) {
+	var movies []models.Movie
+	err := c.Get("/api/v2/movies/coming-soon?location=all", &movies)
+	return movies, err
+}

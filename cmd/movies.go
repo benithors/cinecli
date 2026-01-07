@@ -44,6 +44,10 @@ func runMovies(cmd *cobra.Command, args []string) error {
 }
 
 func listMovies(client *api.Client) error {
+	if moviesUpcoming {
+		return listUpcomingMovies(client)
+	}
+
 	date := moviesDate
 	if date == "" {
 		date = time.Now().Format("2006-01-02")
@@ -78,6 +82,43 @@ func listMovies(client *api.Client) error {
 
 	fmt.Println()
 	return nil
+}
+
+func listUpcomingMovies(client *api.Client) error {
+	movies, err := client.GetUpcomingMovies()
+	if err != nil {
+		return fmt.Errorf("fetching upcoming movies: %w", err)
+	}
+
+	ui.PrintHeader("UPCOMING MOVIES")
+
+	fmt.Printf("%-12s %-28s %-10s %s\n",
+		ui.HeaderStyle.Render("Release"),
+		ui.HeaderStyle.Render("Title"),
+		ui.HeaderStyle.Render("Runtime"),
+		ui.HeaderStyle.Render("Genres"))
+	fmt.Println(ui.SubtleStyle.Render(strings.Repeat("─", 75)))
+
+	for _, m := range movies {
+		release := formatReleaseDate(m.StartDate)
+		title := ui.Truncate(m.DisplayTitle(), 26)
+		runtime := m.RuntimeFormatted()
+		genres := m.GenresFormatted()
+
+		fmt.Printf("%-12s %-28s %-10s %s\n",
+			release, title, runtime, genres)
+	}
+
+	fmt.Println()
+	return nil
+}
+
+func formatReleaseDate(dateStr string) string {
+	t, err := time.Parse("2006-01-02", dateStr)
+	if err != nil {
+		return dateStr
+	}
+	return t.Format("02 Jan 2006")
 }
 
 func showMovieDetails(client *api.Client, slug string) error {
