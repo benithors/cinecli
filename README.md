@@ -1,5 +1,7 @@
 # cinecli
 
+<img width="400" height="400" alt="cinecli app icon" src="app-icon.png" />
+
 A CLI tool for browsing Cineplexx Austria cinemas, movies, and showtimes.
 
 ## Installation
