@@ -53,7 +53,6 @@ func (c *Config) Save() error {
 		return nil
 	}
 
-	// Ensure directory exists
 	dir := filepath.Dir(path)
 	if err := os.MkdirAll(dir, 0755); err != nil {
 		return err

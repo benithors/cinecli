@@ -60,13 +60,11 @@ func runShowtimes(cmd *cobra.Command, args []string) error {
 }
 
 func showMovieShowtimes(client *api.Client, movieSlug, date string) error {
-	// First get movie details
 	movie, err := client.GetMovie(movieSlug)
 	if err != nil {
 		return fmt.Errorf("fetching movie: %w", err)
 	}
 
-	// Get sessions
 	sessions, err := client.GetMovieSessions(movie.ID, date)
 	if err != nil {
 		return fmt.Errorf("fetching sessions: %w", err)
@@ -80,10 +78,15 @@ func showMovieShowtimes(client *api.Client, movieSlug, date string) error {
 	}
 
 	// Load config for favorites filtering
-	cfg, _ := config.Load()
-	filterByFavorites := !showtimesAll && cfg.HasFavorites()
+	cfg := &config.Config{}
+	if !showtimesAll {
+		cfg, err = config.Load()
+		if err != nil {
+			return fmt.Errorf("loading config: %w", err)
+		}
+	}
+	filterByFavorites := cfg.HasFavorites()
 
-	// Filter sessions by favorites if applicable
 	if filterByFavorites {
 		var filtered []models.Session
 		for _, s := range sessions {
@@ -102,12 +105,10 @@ func showMovieShowtimes(client *api.Client, movieSlug, date string) error {
 		}
 	}
 
-	// Sort by showtime
 	sort.Slice(sessions, func(i, j int) bool {
 		return sessions[i].Showtime < sessions[j].Showtime
 	})
 
-	// Group by cinema
 	byCinema := make(map[string][]models.Session)
 	cinemaOrder := []string{}
 	for _, s := range sessions {
@@ -129,19 +130,7 @@ func showMovieShowtimes(client *api.Client, movieSlug, date string) error {
 		fmt.Println(ui.HeaderStyle.Render(cinemaName))
 		fmt.Println(ui.SubtleStyle.Render(strings.Repeat("─", 50)))
 
-		fmt.Printf("%-8s %-12s %-10s %s\n",
-			ui.SubtleStyle.Render("Time"),
-			ui.SubtleStyle.Render("Screen"),
-			ui.SubtleStyle.Render("Tech"),
-			ui.SubtleStyle.Render("Status"))
-
-		for _, s := range cinemaSessions {
-			fmt.Printf("%-8s %-12s %-10s %s\n",
-				s.ShowtimeFormatted(),
-				s.ScreenName,
-				s.TechFormatted(),
-				s.StatusSymbol())
-		}
+		printSessions(cinemaSessions)
 	}
 
 	fmt.Println()
@@ -149,13 +138,11 @@ func showMovieShowtimes(client *api.Client, movieSlug, date string) error {
 }
 
 func showCinemaShowtimes(client *api.Client, cinemaID, date string) error {
-	// Get cinema details
 	cinema, err := client.GetCinema(cinemaID)
 	if err != nil {
 		return fmt.Errorf("fetching cinema: %w", err)
 	}
 
-	// Get movies with sessions
 	movies, err := client.GetCinemaMovies(cinemaID, date)
 	if err != nil {
 		return fmt.Errorf("fetching movies: %w", err)
@@ -175,26 +162,29 @@ func showCinemaShowtimes(client *api.Client, cinemaID, date string) error {
 			m.RuntimeFormatted())
 		fmt.Println(ui.SubtleStyle.Render(strings.Repeat("─", 50)))
 
-		// Sort sessions by time
 		sort.Slice(m.Sessions, func(i, j int) bool {
 			return m.Sessions[i].Showtime < m.Sessions[j].Showtime
 		})
 
-		fmt.Printf("%-8s %-12s %-10s %s\n",
-			ui.SubtleStyle.Render("Time"),
-			ui.SubtleStyle.Render("Screen"),
-			ui.SubtleStyle.Render("Tech"),
-			ui.SubtleStyle.Render("Status"))
-
-		for _, s := range m.Sessions {
-			fmt.Printf("%-8s %-12s %-10s %s\n",
-				s.ShowtimeFormatted(),
-				s.ScreenName,
-				s.TechFormatted(),
-				s.StatusSymbol())
-		}
+		printSessions(m.Sessions)
 	}
 
 	fmt.Println()
 	return nil
+}
+
+func printSessions(sessions []models.Session) {
+	fmt.Printf("%-8s %-12s %-10s %s\n",
+		ui.SubtleStyle.Render("Time"),
+		ui.SubtleStyle.Render("Screen"),
+		ui.SubtleStyle.Render("Tech"),
+		ui.SubtleStyle.Render("Status"))
+
+	for _, s := range sessions {
+		fmt.Printf("%-8s %-12s %-10s %s\n",
+			s.ShowtimeFormatted(),
+			s.ScreenName,
+			s.TechFormatted(),
+			s.StatusSymbol())
+	}
 }

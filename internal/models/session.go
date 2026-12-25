@@ -35,14 +35,6 @@ func (s *Session) ShowtimeFormatted() string {
 	return t.Format("15:04")
 }
 
-func (s *Session) DateFormatted() string {
-	t, err := time.Parse(time.RFC3339, s.Showtime)
-	if err != nil {
-		return ""
-	}
-	return t.Format("Mon, Jan 2")
-}
-
 func (s *Session) TechFormatted() string {
 	if len(s.Technologies) == 0 || len(s.Technologies[0]) == 0 {
 		return "2D"

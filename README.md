@@ -63,8 +63,11 @@ Sonic the Hedgehog 3           Ab 6 Jahren  1h 50m     Animation, Abenteuer
 ### Cinemas
 
 ```bash
-# List all cinemas
+# List cinemas in the saved location, or all cinemas if unset
 cinecli cinemas
+
+# Ignore the saved location
+cinecli cinemas --location ""
 
 # Filter by location/state
 cinecli cinemas --location wien
@@ -141,7 +144,7 @@ cinecli version
 |---------|-------------|
 | `cinecli movies` | List movies |
 | `cinecli movies <slug>` | Show movie details |
-| `cinecli cinemas` | List all cinemas |
+| `cinecli cinemas` | List cinemas using the saved location if set |
 | `cinecli cinemas <id>` | Show cinema details |
 | `cinecli showtimes` | Show showtimes |
 | `cinecli config show` | Show current configuration |

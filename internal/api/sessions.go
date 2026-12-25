@@ -24,18 +24,3 @@ func (c *Client) GetMovieSessions(movieID, date string) ([]models.Session, error
 	}
 	return sessions, nil
 }
-
-func (c *Client) GetAllMovieSessions(movieID string) ([]models.Session, error) {
-	var groups []SessionGroup
-	endpoint := fmt.Sprintf("/api/v3/moviesweb/%s/sessions?location=all", movieID)
-	err := c.Get(endpoint, &groups)
-	if err != nil {
-		return nil, err
-	}
-
-	var sessions []models.Session
-	for _, g := range groups {
-		sessions = append(sessions, g.Sessions...)
-	}
-	return sessions, nil
-}

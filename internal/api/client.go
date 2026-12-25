@@ -26,10 +26,10 @@ func NewClient() *Client {
 	}
 }
 
-func (c *Client) doRequest(method, endpoint string, result interface{}) error {
+func (c *Client) Get(endpoint string, result interface{}) error {
 	url := BaseURL + endpoint
 
-	req, err := http.NewRequest(method, url, nil)
+	req, err := http.NewRequest(http.MethodGet, url, nil)
 	if err != nil {
 		return fmt.Errorf("creating request: %w", err)
 	}
@@ -61,8 +61,4 @@ func (c *Client) doRequest(method, endpoint string, result interface{}) error {
 	}
 
 	return nil
-}
-
-func (c *Client) Get(endpoint string, result interface{}) error {
-	return c.doRequest("GET", endpoint, result)
 }

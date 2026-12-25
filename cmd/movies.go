@@ -34,12 +34,10 @@ func init() {
 func runMovies(cmd *cobra.Command, args []string) error {
 	client := api.NewClient()
 
-	// If slug provided, show movie details
 	if len(args) > 0 {
 		return showMovieDetails(client, args[0])
 	}
 
-	// Otherwise list movies
 	return listMovies(client)
 }
 

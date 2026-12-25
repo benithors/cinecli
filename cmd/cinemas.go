@@ -2,6 +2,7 @@ package cmd
 
 import (
 	"fmt"
+	"github.com/benithors/cinecli/internal/config"
 	"strings"
 
 	"github.com/benithors/cinecli/internal/api"
@@ -17,7 +18,7 @@ var cinemasCmd = &cobra.Command{
 	Long: `List all Cineplexx cinemas or show details for a specific cinema.
 
 Examples:
-  cinecli cinemas                # List all cinemas
+  cinecli cinemas                # List cinemas in the configured location
   cinecli cinemas --location wien # Filter by state
   cinecli cinemas 1003           # Show details for cinema ID 1003`,
 	Args: cobra.MaximumNArgs(1),
@@ -31,16 +32,29 @@ func init() {
 func runCinemas(cmd *cobra.Command, args []string) error {
 	client := api.NewClient()
 
-	// If ID provided, show cinema details
 	if len(args) > 0 {
 		return showCinemaDetails(client, args[0])
 	}
 
-	// Otherwise list cinemas
-	return listCinemas(client)
+	location, err := selectedLocation(cmd)
+	if err != nil {
+		return err
+	}
+	return listCinemas(client, strings.ToLower(location))
 }
 
-func listCinemas(client *api.Client) error {
+func selectedLocation(cmd *cobra.Command) (string, error) {
+	if cmd.Flags().Changed("location") {
+		return cinemasLocation, nil
+	}
+	cfg, err := config.Load()
+	if err != nil {
+		return "", fmt.Errorf("loading config: %w", err)
+	}
+	return cfg.DefaultLocation, nil
+}
+
+func listCinemas(client *api.Client, location string) error {
 	cinemas, err := client.GetCinemas()
 	if err != nil {
 		return fmt.Errorf("fetching cinemas: %w", err)
@@ -51,7 +65,6 @@ func listCinemas(client *api.Client) error {
 		return fmt.Errorf("fetching locations: %w", err)
 	}
 
-	// Build cinema ID to location map
 	cinemaLocation := make(map[string]string)
 	for _, loc := range locations {
 		for _, id := range loc.Items {
@@ -71,11 +84,8 @@ func listCinemas(client *api.Client) error {
 	for _, c := range cinemas {
 		loc := cinemaLocation[c.ID]
 
-		// Filter by location if specified
-		if cinemasLocation != "" {
-			if !strings.Contains(strings.ToLower(loc), strings.ToLower(cinemasLocation)) {
-				continue
-			}
+		if !strings.Contains(strings.ToLower(loc), location) {
+			continue
 		}
 
 		name := ui.Truncate(c.Name, 33)
